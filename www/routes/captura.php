@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Captura\AuthController;
 use App\Http\Controllers\Captura\DashboardController;
+use App\Http\Controllers\Captura\JournalEntryController;
 use Illuminate\Support\Facades\Route;
 
 // Solo para quien NO ha iniciado sesión
@@ -23,7 +24,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/admin', [DashboardController::class, 'index'])->name('dashboard');
 });
 
-// Solo administradores: aquí irán los formularios de captura
+// Solo administradores: formularios de captura
 Route::middleware(['auth', 'admin'])->prefix('admin/captura')->name('captura.')->group(function () {
-    // Partidas, alternativas y evidencias
+    Route::resource('partidas', JournalEntryController::class)
+        ->parameters(['partidas' => 'partida']);
 });
