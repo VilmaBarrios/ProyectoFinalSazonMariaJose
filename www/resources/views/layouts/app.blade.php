@@ -3,20 +3,24 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('title', 'Inicio') · El Sazon de Maria Jose</title>
+    <title>@yield('title', 'Inicio') · {{ config('app.name') }}</title>
 
     {{-- Bootstrap, íconos y tipografía --}}
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
     <style>
-        /* Colores del proyecto */
+        /* Colores del comedor */
         :root {
-            --mostaza: #e9b949;
-            --mostaza-suave: #fbf1d3;
-            --cafe: #5a3e2b;
-            --cafe-claro: #7a5a43;
-            --fondo: #fdfaf3;
+            --vino: #7a1f2b;            /* rojo vino: menú y títulos */
+            --rojo: #c0392b;            /* rojo: degradado */
+            --naranja: #e67e22;         /* naranja: enlaces y detalles */
+            --amarillo: #f5b82e;        /* amarillo: botones y activo */
+            --amarillo-oscuro: #e0a015; /* amarillo al pasar el mouse */
+            --amarillo-suave: #fff3d6;  /* fondo de tablas */
+            --gris: #3f3f46;            /* gris oscuro: pie de página */
+            --fondo: #f5f4f2;           /* gris claro del fondo */
         }
 
         body {
@@ -25,101 +29,163 @@
             color: #3a3a3a;
         }
 
-        /* Menú lateral */
+        /* ===== Menú lateral ===== */
         .menu-lateral {
-            width: 260px;
-            min-height: 100vh;
-            background: linear-gradient(180deg, var(--cafe) 0%, var(--cafe-claro) 100%);
+            width: 270px;
+            background-image: linear-gradient(180deg, var(--vino) 0%, var(--rojo) 100%);
+            display: flex;
+            flex-direction: column;
         }
+
+        /* En pantalla grande el menú se queda fijo */
+        @media (min-width: 992px) {
+            .menu-lateral {
+                position: sticky !important;
+                top: 0;
+                height: 100vh;
+                overflow-y: auto;
+                flex-shrink: 0;
+            }
+        }
+
         .menu-lateral .marca {
             padding: 1.5rem 1.25rem;
-            border-bottom: 1px solid rgba(255,255,255,.12);
         }
-        .menu-lateral .marca i {
-            font-size: 2rem;
-            color: var(--mostaza);
+        .menu-lateral .logo {
+            width: 46px;
+            height: 46px;
+            border-radius: .8rem;
+            background: var(--amarillo);
+            color: var(--vino);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            flex-shrink: 0;
         }
+
+        /* Títulos de cada grupo */
         .menu-lateral .grupo {
-            font-size: .7rem;
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+            font-size: .68rem;
+            font-weight: 600;
             text-transform: uppercase;
-            letter-spacing: .08em;
-            color: rgba(255,255,255,.55);
-            padding: 1.25rem 1.25rem .4rem;
+            letter-spacing: .1em;
+            color: rgba(255, 255, 255, .5);
+            padding: 1.2rem 1.5rem .5rem;
         }
+        .menu-lateral .grupo::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: rgba(255, 255, 255, .15);
+        }
+
+        /* Enlaces */
         .menu-lateral .nav-link {
-            color: rgba(255,255,255,.9);
-            padding: .55rem 1.25rem;
-            border-left: 3px solid transparent;
-            font-size: .92rem;
-        }
-        .menu-lateral .nav-link:hover {
-            background: rgba(255,255,255,.08);
-            color: #fff;
-        }
-        .menu-lateral .nav-link.active {
-            background: rgba(233,185,73,.18);
-            border-left-color: var(--mostaza);
-            color: #fff;
-            font-weight: 500;
+            color: rgba(255, 255, 255, .85);
+            margin: .15rem .9rem;
+            padding: .6rem .9rem;
+            border-radius: .65rem;
+            font-size: .9rem;
+            display: flex;
+            align-items: center;
+            gap: .75rem;
+            transition: all .2s;
         }
         .menu-lateral .nav-link i {
-            width: 1.5rem;
+            font-size: 1.05rem;
+        }
+        .menu-lateral .nav-link:hover {
+            background: rgba(255, 255, 255, .12);
+            color: #fff;
+            transform: translateX(3px);
+        }
+        .menu-lateral .nav-link.active {
+            background: var(--amarillo);
+            color: var(--vino);
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, .2);
         }
 
-        /* Barra superior */
+        /* Tarjeta del usuario (abajo del menú) */
+        .tarjeta-usuario {
+            margin: auto .9rem 1rem;
+            padding: .8rem;
+            border-radius: .8rem;
+            background: rgba(0, 0, 0, .15);
+        }
+        .avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: var(--amarillo);
+            color: var(--vino);
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .btn-salir {
+            color: rgba(255, 255, 255, .75);
+            font-size: 1.15rem;
+        }
+        .btn-salir:hover {
+            color: var(--amarillo);
+        }
+
+        /* ===== Barra superior ===== */
         .barra-superior {
             background: #fff;
-            border-bottom: 3px solid var(--mostaza);
+            border-bottom: 3px solid var(--naranja);
         }
 
-        /* Tarjetas */
+        /* ===== Contenido ===== */
         .card {
             border: none;
-            border-radius: .75rem;
-            box-shadow: 0 2px 8px rgba(90,62,43,.08);
+            border-radius: .9rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, .06);
         }
-
-        /* Encabezados de tablas */
         .table thead th,
         .table .table-light th,
         .table .table-light td {
-            background: var(--mostaza-suave);
-            color: var(--cafe);
+            background: var(--amarillo-suave);
+            color: var(--vino);
         }
-
-        /* Botones */
         .btn-primary,
         .nav-pills .nav-link.active {
-            background: var(--mostaza);
-            border-color: var(--mostaza);
-            color: var(--cafe);
+            background: var(--amarillo);
+            border-color: var(--amarillo);
+            color: var(--vino);
             font-weight: 500;
         }
         .btn-primary:hover {
-            background: #d9a632;
-            border-color: #d9a632;
-            color: var(--cafe);
+            background: var(--amarillo-oscuro);
+            border-color: var(--amarillo-oscuro);
+            color: var(--vino);
         }
         .nav-pills .nav-link {
-            color: var(--cafe);
+            color: var(--vino);
         }
-
-        /* Textos y enlaces */
         a {
-            color: var(--cafe-claro);
+            color: var(--naranja);
         }
         h1, .h4 {
-            color: var(--cafe);
+            color: var(--vino);
             font-weight: 600;
         }
-                /* Pie de página */
+
+        /* ===== Pie de página ===== */
         .pie {
-            background: var(--cafe);
-            color: rgba(255,255,255,.8);
-            border-top: 3px solid var(--mostaza);
+            background: var(--gris);
+            color: rgba(255, 255, 255, .75);
+            border-top: 3px solid var(--naranja);
         }
         .pie .nombres {
-            color: var(--mostaza);
+            color: var(--amarillo);
             font-weight: 500;
         }
 
@@ -157,20 +223,38 @@
 
 <div class="d-lg-flex">
 
-    {{-- Menú lateral (en celular se abre con el botón ☰) --}}
+    {{-- ===== Menú lateral (en celular se abre con el botón ☰) ===== --}}
     <aside class="offcanvas-lg offcanvas-start menu-lateral text-white" tabindex="-1" id="menuLateral">
-        <div class="marca d-flex align-items-center gap-2">
-            <div>
-                <div class="fw-bold fs-5 lh-1">Comedor El Sazon de Maria Jose</div>
-                <small class="text-white-50">Sistema contable y de inversión</small>
+
+        {{-- Marca --}}
+        <div class="marca d-flex align-items-center gap-3">
+            <div class="logo"><i class="bi bi-cup-hot-fill"></i></div>
+            <div class="lh-sm">
+                <div class="fw-bold">El Sazón</div>
+                <small class="text-white-50">de María José</small>
             </div>
             <button type="button" class="btn-close btn-close-white ms-auto d-lg-none"
                     data-bs-dismiss="offcanvas" data-bs-target="#menuLateral"></button>
         </div>
 
-        <nav class="nav flex-column pb-4">
+        <nav class="nav flex-column">
+            {{-- Panel principal --}}
+            @if (Route::has('dashboard'))
+                <a href="{{ route('dashboard') }}"
+                   class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
+                    <i class="bi bi-house-door"></i> Inicio
+                </a>
+            @endif
+
+            {{-- Enlaces de cada módulo (solo los que ya existen) --}}
             @foreach ($menu as $grupo => $enlaces)
-                @php $existentes = array_filter($enlaces, fn ($e) => Route::has($e[0])); @endphp
+                @php
+                    // El grupo "Registro" solo lo ve el administrador
+                    $existentes = array_filter($enlaces, fn ($e) => Route::has($e[0]));
+                    if ($grupo === 'Registro' && ! auth()->user()?->isAdmin()) {
+                        $existentes = [];
+                    }
+                @endphp
 
                 @if (count($existentes))
                     <div class="grupo">{{ $grupo }}</div>
@@ -183,6 +267,7 @@
                 @endif
             @endforeach
 
+            {{-- Sitio público --}}
             @if (Route::has('publico.inicio'))
                 <div class="grupo">Público</div>
                 <a href="{{ route('publico.inicio') }}" class="nav-link" target="_blank">
@@ -190,34 +275,40 @@
                 </a>
             @endif
         </nav>
+
+        {{-- Usuario conectado --}}
+        @auth
+            <div class="tarjeta-usuario d-flex align-items-center gap-2">
+                <div class="avatar">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</div>
+                <div class="lh-sm overflow-hidden">
+                    <div class="small fw-semibold text-truncate">{{ auth()->user()->name }}</div>
+                    <small class="text-white-50 text-truncate d-block">
+                        {{ auth()->user()->isAdmin() ? 'Administrador' : 'Usuario de consulta' }}
+                    </small>
+                </div>
+                <form method="POST" action="{{ route('logout') }}" class="ms-auto">
+                    @csrf
+                    <button class="btn btn-link btn-salir p-0" title="Cerrar sesión">
+                        <i class="bi bi-box-arrow-right"></i>
+                    </button>
+                </form>
+            </div>
+        @endauth
     </aside>
 
-    {{-- Contenido principal --}}
+    {{-- ===== Contenido principal ===== --}}
     <div class="flex-grow-1 d-flex flex-column min-vh-100">
 
         {{-- Barra superior --}}
-        <header class="barra-superior d-flex align-items-center px-3 px-lg-4 py-2">
-            <button class="btn btn-sm btn-outline-secondary d-lg-none me-2"
+        <header class="barra-superior d-flex align-items-center px-3 px-lg-4 py-3">
+            <button class="btn btn-sm btn-outline-secondary d-lg-none me-3"
                     data-bs-toggle="offcanvas" data-bs-target="#menuLateral">
                 <i class="bi bi-list"></i>
             </button>
-            <span class="fw-semibold text-secondary">@yield('title', 'Inicio')</span>
-
-            @auth
-                <div class="ms-auto d-flex align-items-center gap-3">
-                    <span class="small text-secondary d-none d-sm-inline">
-                        <i class="bi bi-person-circle"></i> {{ auth()->user()->name }}
-                    </span>
-                    @if (Route::has('logout'))
-                        <form method="POST" action="{{ route('logout') }}">
-                            @csrf
-                            <button class="btn btn-sm btn-outline-danger">
-                                <i class="bi bi-box-arrow-right"></i> Salir
-                            </button>
-                        </form>
-                    @endif
-                </div>
-            @endauth
+            <div>
+                <div class="fw-semibold" style="color: var(--vino)">@yield('title', 'Inicio')</div>
+                <small class="text-secondary">{{ now()->locale('es')->isoFormat('dddd D [de] MMMM, YYYY') }}</small>
+            </div>
         </header>
 
         <main class="flex-grow-1 p-3 p-lg-4">
@@ -234,14 +325,19 @@
                     <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
                 </div>
             @endif
+
+            {{-- Contenido de cada pantalla --}}
             @yield('content')
         </main>
-               <footer class="pie text-center small py-3">
+
+        {{-- Pie de página --}}
+        <footer class="pie text-center small py-3">
             <div>
                 Universidad de El Salvador · Facultad Multidisciplinaria Oriental ·
                 Proyecto Integrador Ciclo II-2026
             </div>
             <div class="mt-1 nombres">
+                <i class="bi bi-people-fill"></i>
                 Vilma Barrios · Vilma Gutiérrez · Madelyn Martínez
             </div>
         </footer>

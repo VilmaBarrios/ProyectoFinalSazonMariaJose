@@ -2,8 +2,11 @@
 
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
-//prueba
-Route::view('/prueba-layout', 'prueba');
+// Por ahora la página principal manda al login
+Route::get('/', fn () => redirect()->route('login'));
+
+// Rutas de cada módulo
+require __DIR__.'/captura.php';
+// require __DIR__.'/analisis.php';
+// require __DIR__.'/reportes.php';
+// require __DIR__.'/publico.php';

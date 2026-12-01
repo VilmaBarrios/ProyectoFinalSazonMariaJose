@@ -1,0 +1,29 @@
+<?php
+
+use App\Http\Controllers\Captura\AuthController;
+use App\Http\Controllers\Captura\DashboardController;
+use Illuminate\Support\Facades\Route;
+
+// Solo para quien NO ha iniciado sesión
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AuthController::class, 'login'])
+        ->middleware('throttle:5,1') // máximo 5 intentos por minuto
+        ->name('login.entrar');
+
+    Route::get('/registro', [AuthController::class, 'showRegistro'])->name('registro');
+    Route::post('/registro', [AuthController::class, 'registro'])
+        ->middleware('throttle:5,1')
+        ->name('registro.guardar');
+});
+
+// Para cualquier usuario que inició sesión
+Route::middleware('auth')->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+    Route::get('/admin', [DashboardController::class, 'index'])->name('dashboard');
+});
+
+// Solo administradores: aquí irán los formularios de captura
+Route::middleware(['auth', 'admin'])->prefix('admin/captura')->name('captura.')->group(function () {
+    // Partidas, alternativas y evidencias
+});
