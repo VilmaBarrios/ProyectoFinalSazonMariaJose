@@ -1,0 +1,58 @@
+<?php
+
+namespace App\Services\Analisis;
+
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+
+class AccountingService
+{
+    // Nombres de tablas y columnas 
+    const T_CUENTAS  = 'accounts';
+    const T_ASIENTOS = 'journal_entries';
+    const T_LINEAS   = 'journal_entry_lines';
+    const FK_ASIENTO = 'journal_entry_id';
+    const COL_FECHA  = 'date';
+
+    // Todas las líneas de asiento dentro del rango de fechas
+    private function movimientos($desde = null, $hasta = null): Collection
+    {
+        return DB::table(self::T_LINEAS . ' as l')
+            ->join(self::T_ASIENTOS . ' as a', 'a.id', '=', 'l.' . self::FK_ASIENTO)
+            ->join(self::T_CUENTAS . ' as c', 'c.id', '=', 'l.account_id')
+            ->when($desde, fn ($q) => $q->whereDate('a.' . self::COL_FECHA, '>=', $desde))
+            ->when($hasta, fn ($q) => $q->whereDate('a.' . self::COL_FECHA, '<=', $hasta))
+            ->select(
+                'l.account_id', 'l.debit', 'l.credit',
+                'a.id as asiento_id', 'a.' . self::COL_FECHA . ' as fecha', 'a.description as concepto',
+                'c.code', 'c.name', 'c.type', 'c.nature', 'c.cost_element'
+            )
+            ->orderBy('c.code')
+            ->orderBy('a.' . self::COL_FECHA)
+            ->orderBy('a.id')
+            ->get();
+    }
+
+    // ¿La cuenta es de naturaleza deudora?
+    public function esDeudora(?string $naturaleza): bool
+    {
+        return in_array(strtolower((string) $naturaleza), ['deudora', 'debit', 'debe', 'd']);
+    }
+
+    // Saldo según la naturaleza de la cuenta
+    private function saldo(float $debe, float $haber, ?string $naturaleza): float
+    {
+        return round($this->esDeudora($naturaleza) ? $debe - $haber : $haber - $debe, 2);
+    }
+
+    // Convierte una línea en un renglón de la Cuenta T
+    private function renglon($l, string $campo): array
+    {
+        return [
+            'fecha'    => $l->fecha,
+            'asiento'  => $l->asiento_id,
+            'concepto' => $l->concepto,
+            'monto'    => round((float) $l->$campo, 2),
+        ];
+    }
+}
