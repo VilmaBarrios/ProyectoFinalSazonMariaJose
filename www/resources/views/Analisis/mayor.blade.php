@@ -4,22 +4,22 @@
 <div class="mx-auto max-w-7xl p-6">
     <h1 class="mb-4 text-2xl font-bold">Libro Mayor (Cuentas T)</h1>
 
-    @include('analisis.partials.filtro', ['ruta' => 'analisis.mayor'])
+    @include('Analisis.Partials.filtro', ['ruta' => 'analisis.mayor'])
 
     @if ($cuentas->isEmpty())
-        <p class="text-gray-600">No hay movimientos en el periodo.</p>
+        <p class="text-gray-600">No hay movimientos en estas fechas.</p>
     @endif
 
     <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         @foreach ($cuentas as $c)
             <div class="rounded border shadow-sm">
-                {{-- Encabezado de la T --}}
+                {{-- Nombre de la cuenta arriba de la T --}}
                 <div class="border-b-2 border-black bg-gray-100 px-3 py-2 text-center font-semibold">
                     {{ $c['codigo'] }} — {{ $c['nombre'] }}
                 </div>
 
                 <div class="grid grid-cols-2 text-sm">
-                    {{-- Debe (cargos) --}}
+                    {{-- Lado del debe --}}
                     <div class="border-r-2 border-black p-2">
                         <p class="mb-1 text-center text-xs font-bold text-gray-500">DEBE</p>
                         @foreach ($c['cargos'] as $m)
@@ -29,7 +29,7 @@
                             </div>
                         @endforeach
                     </div>
-                    {{-- Haber (abonos) --}}
+                    {{-- Lado del haber --}}
                     <div class="p-2">
                         <p class="mb-1 text-center text-xs font-bold text-gray-500">HABER</p>
                         @foreach ($c['abonos'] as $m)
