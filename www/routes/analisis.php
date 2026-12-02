@@ -9,5 +9,6 @@ Route::middleware('auth')
     ->prefix('admin/analisis')
     ->name('analisis.')
     ->group(function () {
+Route::get('mayor', [AccountingController::class, 'mayor'])->name('mayor');
   
     });
