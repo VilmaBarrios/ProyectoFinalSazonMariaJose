@@ -1,6 +1,5 @@
-{{-- Pinta cualquier tabla del EconomicService: toma los encabezados de las llaves de la primera fila --}}
+{{-- Tabla para los cuadros de depreciación e impuestos --}}
 @php
-    // Acepta un arreglo de filas o uno con la llave 'tabla' / 'filas'
     $filas   = collect($datos['tabla'] ?? $datos['filas'] ?? $datos)->filter(fn ($f) => is_array($f) || is_object($f))->values();
     $resumen = collect($datos)->filter(fn ($v) => is_scalar($v));
     $columnas = $filas->isNotEmpty() ? array_keys((array) $filas->first()) : [];
