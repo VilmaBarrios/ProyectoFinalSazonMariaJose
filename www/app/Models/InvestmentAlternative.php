@@ -32,4 +32,13 @@ class InvestmentAlternative extends Model
             'tax_rate' => (float) $this->tax_rate,
         ];
     }
+    public const CAMPOS = [
+        'initial_cost' => 'Inversión inicial',
+        'useful_life' => 'Vida útil',
+        'salvage_value' => 'Valor de salvamento',
+        'annual_operating_cost' => 'Costo de operación anual',
+        'annual_income' => 'Ingreso anual',
+        'tmar' => 'TMAR',
+        'tax_rate' => 'Tasa de impuesto',
+    ];
 }

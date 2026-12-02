@@ -4,6 +4,7 @@ use App\Http\Controllers\Captura\AuthController;
 use App\Http\Controllers\Captura\DashboardController;
 use App\Http\Controllers\Captura\JournalEntryController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Captura\AlternativeController;
 
 // Solo para quien NO ha iniciado sesión
 Route::middleware('guest')->group(function () {
@@ -28,4 +29,7 @@ Route::middleware('auth')->group(function () {
 Route::middleware(['auth', 'admin'])->prefix('admin/captura')->name('captura.')->group(function () {
     Route::resource('partidas', JournalEntryController::class)
         ->parameters(['partidas' => 'partida']);
+
+    Route::resource('alternativas', AlternativeController::class)
+        ->parameters(['alternativas' => 'alternativa']);
 });
