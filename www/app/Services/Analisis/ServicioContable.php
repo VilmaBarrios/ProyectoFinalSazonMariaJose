@@ -144,5 +144,16 @@ class AccountingService
             'costo_total' => round(collect($resultado)->sum('subtotal'), 2),
         ];
     }
+
+        // Total por tipo de cuenta (ingreso, gasto, activo, etc.)
+    public function totalPorTipo(string $tipo, $desde = null, $hasta = null): float
+    {
+        return round(
+            $this->libroMayor($desde, $hasta)
+                ->filter(fn ($c) => strtolower((string) $c['tipo']) === strtolower($tipo))
+                ->sum('saldo'),
+            2
+        );
+    }
 }
 
