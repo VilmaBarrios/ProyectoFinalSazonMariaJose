@@ -55,4 +55,30 @@ class AccountingService
             'monto'    => round((float) $l->$campo, 2),
         ];
     }
+        // Libro Mayor: una Cuenta T por cada cuenta con movimiento
+    public function libroMayor($desde = null, $hasta = null): Collection
+    {
+        return $this->movimientos($desde, $hasta)
+            ->groupBy('account_id')
+            ->map(function ($lineas) {
+                $c     = $lineas->first();
+                $debe  = round($lineas->sum(fn ($l) => (float) $l->debit), 2);
+                $haber = round($lineas->sum(fn ($l) => (float) $l->credit), 2);
+
+                return [
+                    'id'          => $c->account_id,
+                    'codigo'      => $c->code,
+                    'nombre'      => $c->name,
+                    'tipo'        => $c->type,
+                    'naturaleza'  => $c->nature,
+                    'cargos'      => $lineas->filter(fn ($l) => (float) $l->debit > 0)->map(fn ($l) => $this->renglon($l, 'debit'))->values(),
+                    'abonos'      => $lineas->filter(fn ($l) => (float) $l->credit > 0)->map(fn ($l) => $this->renglon($l, 'credit'))->values(),
+                    'total_debe'  => $debe,
+                    'total_haber' => $haber,
+                    'saldo'       => $this->saldo($debe, $haber, $c->nature),
+                ];
+            })
+            ->values();
+    }
 }
+
