@@ -80,5 +80,34 @@ class AccountingService
             })
             ->values();
     }
+        // Balanza de Comprobación: sumas y saldos
+    public function balanzaComprobacion($desde = null, $hasta = null): array
+    {
+        $filas = $this->libroMayor($desde, $hasta)->map(function ($c) {
+            $neto = round($c['total_debe'] - $c['total_haber'], 2);
+
+            return [
+                'codigo'   => $c['codigo'],
+                'nombre'   => $c['nombre'],
+                'debe'     => $c['total_debe'],
+                'haber'    => $c['total_haber'],
+                'deudor'   => $neto > 0 ? $neto : 0,
+                'acreedor' => $neto < 0 ? -$neto : 0,
+            ];
+        });
+
+        $totales = [
+            'total_debe'     => round($filas->sum('debe'), 2),
+            'total_haber'    => round($filas->sum('haber'), 2),
+            'total_deudor'   => round($filas->sum('deudor'), 2),
+            'total_acreedor' => round($filas->sum('acreedor'), 2),
+        ];
+
+        // Cuadra si sumas y saldos son iguales (tolerancia de 1 centavo)
+        $cuadra = abs($totales['total_debe'] - $totales['total_haber']) < 0.01
+            && abs($totales['total_deudor'] - $totales['total_acreedor']) < 0.01;
+
+        return ['filas' => $filas] + $totales + ['cuadra' => $cuadra];
+    }
 }
 
