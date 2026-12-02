@@ -1,13 +1,14 @@
 @extends('layouts.app')
 
 @php
-    // Campos de entrada con su etiqueta (cambiar si tus columnas se llaman distinto)
-    $campos = [
-        'initial_cost'  => 'Inversión inicial',
-        'annual_income' => 'Ingresos anuales',
-        'annual_cost'   => 'Costos anuales',
-        'salvage_value' => 'Valor de rescate',
-        'useful_life'   => 'Vida útil (años)',
+    // Nombre que se muestra para cada dato
+    $etiquetas = [
+        'inversion' => 'Inversión inicial',
+        'ingresos'  => 'Ingresos anuales',
+        'costos'    => 'Costos anuales de operación',
+        'rescate'   => 'Valor de rescate',
+        'vida'      => 'Vida útil (años)',
+        'impuesto'  => 'Tasa de impuesto',
     ];
     $dinero = fn ($v) => is_numeric($v) ? '$' . number_format($v, 2) : 'N/D';
     $pct    = fn ($v) => is_numeric($v) ? number_format($v * 100, 2) . ' %' : 'N/D';
@@ -18,21 +19,27 @@
     <a href="{{ route('analisis.evaluacion', ['tmar' => $tmar]) }}" class="text-sm underline">← Volver a la comparación</a>
     <h1 class="mb-4 mt-2 text-2xl font-bold">{{ $alternativa->name }}</h1>
 
-    {{-- Datos de entrada con trazabilidad --}}
+    {{-- Datos de la alternativa y de dónde salieron --}}
     <h2 class="mb-2 text-lg font-semibold">Datos y evidencia</h2>
     <table class="mb-6 w-full border text-sm">
-        @foreach ($campos as $campo => $etiqueta)
+        @foreach ($campos as $clave => $columna)
             <tr>
-                <td class="border px-2 py-1">{{ $etiqueta }}</td>
+                <td class="border px-2 py-1">{{ $etiquetas[$clave] }}</td>
                 <td class="border px-2 py-1 text-right">
-                    {{ $campo === 'useful_life' ? $alternativa->$campo : $dinero($alternativa->$campo) }}
+                    @if ($clave === 'vida')
+                        {{ $alternativa->$columna }}
+                    @elseif ($clave === 'impuesto')
+                        {{ $pct($alternativa->$columna) }}
+                    @else
+                        {{ $dinero($alternativa->$columna) }}
+                    @endif
                 </td>
-                <td class="border px-2 py-1"><x-fuente :model="$alternativa" :field="$campo" /></td>
+                <td class="border px-2 py-1"><x-fuente :model="$alternativa" :field="$columna" /></td>
             </tr>
         @endforeach
     </table>
 
-    {{-- Indicadores --}}
+    {{-- Resultados --}}
     <h2 class="mb-2 text-lg font-semibold">Indicadores (TMAR {{ $tmar }} %)</h2>
     <div class="mb-6 grid grid-cols-2 gap-3 text-sm md:grid-cols-5">
         <div class="rounded border p-3"><p class="text-gray-500">VPN</p><p class="font-bold">{{ $dinero($datos['vpn']) }}</p></div>
@@ -42,15 +49,15 @@
         <div class="rounded border p-3"><p class="text-gray-500">VAE</p><p class="font-bold">{{ $dinero($datos['vae']) }}</p></div>
     </div>
 
-    {{-- Cuadros de depreciación (3 métodos) --}}
+    {{-- Los 3 métodos de depreciación --}}
     <h2 class="mb-2 text-lg font-semibold">Depreciación</h2>
     @foreach ($datos['depreciacion'] as $metodo => $tabla)
         <h3 class="mb-1 mt-4 font-medium">{{ $metodo }}</h3>
-        @include('analisis.partials.tabla', ['datos' => $tabla])
+        @include('Analisis.Partials.tabla', ['datos' => $tabla])
     @endforeach
 
-    {{-- Análisis después de impuestos --}}
+    {{-- Cómo queda después de pagar impuestos --}}
     <h2 class="mb-2 mt-6 text-lg font-semibold">Análisis después de impuestos</h2>
-    @include('analisis.partials.tabla', ['datos' => $datos['impuestos']])
+    @include('Analisis.Partials.tabla', ['datos' => $datos['impuestos']])
 </div>
 @endsection

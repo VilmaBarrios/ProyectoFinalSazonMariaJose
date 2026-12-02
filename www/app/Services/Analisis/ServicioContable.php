@@ -5,25 +5,30 @@ namespace App\Services\Analisis;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
-class AccountingService
+class ServicioContable
 {
-    // Nombres de tablas y columnas 
+    // Nombres de las tablas, si alguno cambia solo se cambia aquí
     const T_CUENTAS  = 'accounts';
     const T_ASIENTOS = 'journal_entries';
-    const T_LINEAS   = 'journal_entry_lines';
+    const T_LINEAS   = 'entry_details';
     const FK_ASIENTO = 'journal_entry_id';
+    const FK_CUENTA  = 'account_id';
+    const COL_DEBE   = 'debit';
+    const COL_HABER  = 'credit';
     const COL_FECHA  = 'date';
 
-    // Todas las líneas de asiento dentro del rango de fechas
+    // Saca todos los movimientos de las partidas entre las fechas
     private function movimientos($desde = null, $hasta = null): Collection
     {
         return DB::table(self::T_LINEAS . ' as l')
             ->join(self::T_ASIENTOS . ' as a', 'a.id', '=', 'l.' . self::FK_ASIENTO)
-            ->join(self::T_CUENTAS . ' as c', 'c.id', '=', 'l.account_id')
+            ->join(self::T_CUENTAS . ' as c', 'c.id', '=', 'l.' . self::FK_CUENTA)
             ->when($desde, fn ($q) => $q->whereDate('a.' . self::COL_FECHA, '>=', $desde))
             ->when($hasta, fn ($q) => $q->whereDate('a.' . self::COL_FECHA, '<=', $hasta))
             ->select(
-                'l.account_id', 'l.debit', 'l.credit',
+                'l.' . self::FK_CUENTA . ' as account_id',
+                'l.' . self::COL_DEBE . ' as debit',
+                'l.' . self::COL_HABER . ' as credit',
                 'a.id as asiento_id', 'a.' . self::COL_FECHA . ' as fecha', 'a.description as concepto',
                 'c.code', 'c.name', 'c.type', 'c.nature', 'c.cost_element'
             )
@@ -33,19 +38,19 @@ class AccountingService
             ->get();
     }
 
-    // ¿La cuenta es de naturaleza deudora?
+    // Revisa si la cuenta es deudora
     public function esDeudora(?string $naturaleza): bool
     {
         return in_array(strtolower((string) $naturaleza), ['deudora', 'debit', 'debe', 'd']);
     }
 
-    // Saldo según la naturaleza de la cuenta
+    // Saldo: si es deudora es debe - haber, si es acreedora es haber - debe
     private function saldo(float $debe, float $haber, ?string $naturaleza): float
     {
         return round($this->esDeudora($naturaleza) ? $debe - $haber : $haber - $debe, 2);
     }
 
-    // Convierte una línea en un renglón de la Cuenta T
+    // Arma cada línea que se pone en la cuenta T
     private function renglon($l, string $campo): array
     {
         return [
@@ -55,7 +60,8 @@ class AccountingService
             'monto'    => round((float) $l->$campo, 2),
         ];
     }
-        // Libro Mayor: una Cuenta T por cada cuenta con movimiento
+
+    // Libro mayor: una cuenta T por cada cuenta que tuvo movimiento
     public function libroMayor($desde = null, $hasta = null): Collection
     {
         return $this->movimientos($desde, $hasta)
@@ -80,7 +86,8 @@ class AccountingService
             })
             ->values();
     }
-        // Balanza de Comprobación: sumas y saldos
+
+    // Balanza de comprobación con sumas y saldos
     public function balanzaComprobacion($desde = null, $hasta = null): array
     {
         $filas = $this->libroMayor($desde, $hasta)->map(function ($c) {
@@ -103,13 +110,14 @@ class AccountingService
             'total_acreedor' => round($filas->sum('acreedor'), 2),
         ];
 
-        // Cuadra si sumas y saldos son iguales (tolerancia de 1 centavo)
+        // Si las sumas y los saldos son iguales, la balanza cuadra
         $cuadra = abs($totales['total_debe'] - $totales['total_haber']) < 0.01
             && abs($totales['total_deudor'] - $totales['total_acreedor']) < 0.01;
 
         return ['filas' => $filas] + $totales + ['cuadra' => $cuadra];
     }
-        // Estado de Costo de Producción: MPD + MOD + CIF
+
+    // Estado de costo de producción: MPD + MOD + CIF
     public function estadoCostoProduccion($desde = null, $hasta = null): array
     {
         $elementos = [
@@ -145,7 +153,7 @@ class AccountingService
         ];
     }
 
-        // Total por tipo de cuenta (ingreso, gasto, activo, etc.)
+    // Total de un tipo de cuenta (ingresos, gastos, etc.), lo usa Reportes
     public function totalPorTipo(string $tipo, $desde = null, $hasta = null): float
     {
         return round(
@@ -156,4 +164,3 @@ class AccountingService
         );
     }
 }
-

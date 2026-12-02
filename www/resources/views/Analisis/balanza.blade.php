@@ -4,9 +4,9 @@
 <div class="mx-auto max-w-6xl p-6">
     <h1 class="mb-4 text-2xl font-bold">Balanza de Comprobación</h1>
 
-    @include('analisis.partials.filtro', ['ruta' => 'analisis.balanza'])
+    @include('Analisis.Partials.filtro', ['ruta' => 'analisis.balanza'])
 
-    {{-- Indicador de cuadre --}}
+    {{-- Aviso de si cuadra o no --}}
     @if ($balanza['cuadra'])
         <p class="mb-4 rounded bg-green-100 px-4 py-2 font-semibold text-green-800">✔ La balanza cuadra</p>
     @else
@@ -39,7 +39,7 @@
                     <td class="border px-2 py-1 text-right">{{ $f['acreedor'] ? '$'.number_format($f['acreedor'], 2) : '' }}</td>
                 </tr>
             @empty
-                <tr><td colspan="6" class="border px-2 py-3 text-center text-gray-500">Sin movimientos en el periodo.</td></tr>
+                <tr><td colspan="6" class="border px-2 py-3 text-center text-gray-500">No hay movimientos en estas fechas.</td></tr>
             @endforelse
         </tbody>
         <tfoot class="bg-gray-100 font-bold">
