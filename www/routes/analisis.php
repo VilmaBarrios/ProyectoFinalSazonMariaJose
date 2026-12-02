@@ -10,5 +10,7 @@ Route::middleware('auth')
     ->name('analisis.')
     ->group(function () {
 Route::get('mayor', [AccountingController::class, 'mayor'])->name('mayor');
+
+Route::get('balanza', [AccountingController::class, 'balanza'])->name('balanza');
   
     });

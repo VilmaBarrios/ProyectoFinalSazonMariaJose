@@ -29,4 +29,13 @@ class AccountingController extends Controller
 
         return view('analisis.mayor', compact('cuentas', 'desde', 'hasta'));
     }
+
+        // Balanza de Comprobación
+    public function balanza(Request $request)
+    {
+        [$desde, $hasta] = $this->fechas($request);
+        $balanza = $this->contabilidad->balanzaComprobacion($desde, $hasta);
+
+        return view('analisis.balanza', compact('balanza', 'desde', 'hasta'));
+    }
 }
