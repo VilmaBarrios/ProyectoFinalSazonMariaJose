@@ -14,7 +14,12 @@ Route::middleware('auth')
         Route::get('balanza', [AccountingController::class, 'balanza'])->name('balanza');
 
         Route::get('costos', [AccountingController::class, 'costos'])->name('costos');
+
+        Route::get('evaluacion', [EconomicController::class, 'index'])->name('evaluacion');
+        // Va antes de {alternativa} para que "json" no se tome como id
+        Route::get('evaluacion/json', [EconomicController::class, 'json'])->name('evaluacion.json');
+
+        Route::get('evaluacion/{alternativa}', [EconomicController::class, 'show'])->name('evaluacion.show');
   
     });
 
-    
