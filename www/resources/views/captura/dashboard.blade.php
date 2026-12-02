@@ -5,29 +5,24 @@
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
         <h1 class="h4 mb-0">Bienvenido, {{ auth()->user()->name }}</h1>
         @if (auth()->user()->isAdmin())
-            <span class="badge text-bg-warning px-3 py-2"><i class="bi bi-shield-lock"></i> Administrador</span>
+            <span class="badge badge-codigo px-3 py-2">Administrador</span>
         @else
-            <span class="badge text-bg-secondary px-3 py-2"><i class="bi bi-eye"></i> Usuario de consulta</span>
+            <span class="badge text-bg-secondary px-3 py-2">Usuario de consulta</span>
         @endif
     </div>
 
     {{-- Resumen (lo ven todos) --}}
     <div class="row g-3 mb-4">
         @foreach ([
-            ['Cuentas', $cuentas, 'bi-list-columns'],
-            ['Partidas', $partidas, 'bi-journal-text'],
-            ['Alternativas', $alternativas, 'bi-sliders'],
-            ['Evidencias', $evidencias, 'bi-paperclip'],
-        ] as [$titulo, $total, $icono])
+            ['Cuentas', $cuentas],
+            ['Partidas', $partidas],
+            ['Alternativas', $alternativas],
+            ['Evidencias', $evidencias],
+        ] as [$titulo, $total])
             <div class="col-6 col-lg-3">
-                <div class="card p-3 h-100">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <small class="text-secondary">{{ $titulo }}</small>
-                            <div class="fs-3 fw-bold">{{ $total }}</div>
-                        </div>
-                        <i class="bi {{ $icono }} fs-1 text-warning"></i>
-                    </div>
+                <div class="card tarjeta-resumen p-3 h-100">
+                    <small class="text-secondary">{{ $titulo }}</small>
+                    <div class="fs-3 fw-bold">{{ $total }}</div>
                 </div>
             </div>
         @endforeach
@@ -36,26 +31,22 @@
     @if (auth()->user()->isAdmin())
         {{-- Accesos rápidos del administrador --}}
         <div class="card p-3 mb-4">
-            <h2 class="h6 mb-3"><i class="bi bi-lightning"></i> Accesos rápidos</h2>
+            <h2 class="h6 mb-3">Accesos rápidos</h2>
             <div class="d-flex flex-wrap gap-2">
                 @foreach ([
-                    ['captura.partidas.create', 'bi-plus-circle', 'Nueva partida'],
-                    ['captura.alternativas.index', 'bi-sliders', 'Alternativas'],
-                    ['captura.evidencias.create', 'bi-upload', 'Subir evidencia'],
-                ] as [$ruta, $icono, $texto])
+                    ['captura.partidas.create', 'Nueva partida'],
+                    ['captura.alternativas.index', 'Alternativas'],
+                    ['captura.evidencias.create', 'Subir evidencia'],
+                ] as [$ruta, $texto])
                     @if (Route::has($ruta))
-                        <a href="{{ route($ruta) }}" class="btn btn-primary"><i class="bi {{ $icono }}"></i> {{ $texto }}</a>
+                        <a href="{{ route($ruta) }}" class="btn btn-outline-secondary">{{ $texto }}</a>
                     @endif
                 @endforeach
-                @unless (Route::has('captura.partidas.create'))
-                    <small class="text-secondary">Los formularios de captura aparecerán aquí cuando estén listos.</small>
-                @endunless
             </div>
         </div>
     @else
         {{-- Aviso para el usuario de consulta --}}
         <div class="alert alert-info">
-            <i class="bi bi-info-circle"></i>
             Tienes acceso de <strong>consulta</strong>: puedes ver los reportes y cálculos, pero no modificar datos.
         </div>
     @endif
