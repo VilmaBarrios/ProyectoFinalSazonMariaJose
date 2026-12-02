@@ -109,5 +109,51 @@ class AccountingService
 
         return ['filas' => $filas] + $totales + ['cuadra' => $cuadra];
     }
+        // Estado de Costo de Producción: MPD + MOD + CIF
+    public function estadoCostoProduccion($desde = null, $hasta = null): array
+    {
+        $elementos = [
+            'MPD' => 'Materia prima directa',
+            'MOD' => 'Mano de obra directa',
+            'CIF' => 'Costos indirectos de fabricación',
+        ];
+
+        $movs = $this->movimientos($desde, $hasta)->filter(fn ($l) => ! empty($l->cost_element));
+        $resultado = [];
+
+        foreach ($elementos as $clave => $nombre) {
+            $detalle = $movs
+                ->filter(fn ($l) => strtoupper($l->cost_element) === $clave)
+                ->groupBy('account_id')
+                ->map(fn ($g) => [
+                    'codigo' => $g->first()->code,
+                    'nombre' => $g->first()->name,
+                    'monto'  => round($g->sum(fn ($l) => (float) $l->debit - (float) $l->credit), 2),
+                ])
+                ->values();
+
+            $resultado[$clave] = [
+                'nombre'   => $nombre,
+                'detalle'  => $detalle,
+                'subtotal' => round($detalle->sum('monto'), 2),
+            ];
+        }
+
+        return [
+            'elementos'   => $resultado,
+            'costo_total' => round(collect($resultado)->sum('subtotal'), 2),
+        ];
+    }
+
+        // Total por tipo de cuenta (ingreso, gasto, activo, etc.)
+    public function totalPorTipo(string $tipo, $desde = null, $hasta = null): float
+    {
+        return round(
+            $this->libroMayor($desde, $hasta)
+                ->filter(fn ($c) => strtolower((string) $c['tipo']) === strtolower($tipo))
+                ->sum('saldo'),
+            2
+        );
+    }
 }
 
