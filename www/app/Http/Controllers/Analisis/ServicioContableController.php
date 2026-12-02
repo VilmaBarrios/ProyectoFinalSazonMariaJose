@@ -38,4 +38,14 @@ class AccountingController extends Controller
 
         return view('analisis.balanza', compact('balanza', 'desde', 'hasta'));
     }
+
+
+        // Estado de Costo de Producción
+    public function costos(Request $request)
+    {
+        [$desde, $hasta] = $this->fechas($request);
+        $costos = $this->contabilidad->estadoCostoProduccion($desde, $hasta);
+
+        return view('analisis.costos', compact('costos', 'desde', 'hasta'));
+    }
 }

@@ -9,8 +9,12 @@ Route::middleware('auth')
     ->prefix('admin/analisis')
     ->name('analisis.')
     ->group(function () {
-Route::get('mayor', [AccountingController::class, 'mayor'])->name('mayor');
+        Route::get('mayor', [AccountingController::class, 'mayor'])->name('mayor');
 
-Route::get('balanza', [AccountingController::class, 'balanza'])->name('balanza');
+        Route::get('balanza', [AccountingController::class, 'balanza'])->name('balanza');
+
+        Route::get('costos', [AccountingController::class, 'costos'])->name('costos');
   
     });
+
+    
