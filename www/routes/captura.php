@@ -5,6 +5,7 @@ use App\Http\Controllers\Captura\DashboardController;
 use App\Http\Controllers\Captura\JournalEntryController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Captura\AlternativeController;
+use App\Http\Controllers\Captura\EvidenceController;
 
 // Solo para quien NO ha iniciado sesión
 Route::middleware('guest')->group(function () {
@@ -32,4 +33,8 @@ Route::middleware(['auth', 'admin'])->prefix('admin/captura')->name('captura.')-
 
     Route::resource('alternativas', AlternativeController::class)
         ->parameters(['alternativas' => 'alternativa']);
+
+        Route::resource('evidencias', EvidenceController::class)
+        ->except(['show'])
+        ->parameters(['evidencias' => 'evidencia']);
 });

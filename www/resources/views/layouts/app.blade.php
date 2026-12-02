@@ -10,7 +10,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-    <style>
+      <style>
         /* Colores del comedor */
         :root {
             --vino: #7a1f2b;            /* rojo vino: menú y títulos */
@@ -55,8 +55,8 @@
             width: 46px;
             height: 46px;
             border-radius: .8rem;
-            background: var(--amarillo);
-            color: var(--vino);
+            background: rgba(255, 255, 255, .15);
+            color: #fff;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -121,8 +121,8 @@
             width: 38px;
             height: 38px;
             border-radius: 50%;
-            background: var(--amarillo);
-            color: var(--vino);
+            background: rgba(255, 255, 255, .2);
+            color: #fff;
             font-weight: 700;
             display: flex;
             align-items: center;
@@ -134,7 +134,7 @@
             font-size: 1.15rem;
         }
         .btn-salir:hover {
-            color: var(--amarillo);
+            color: #fff;
         }
 
         /* ===== Barra superior ===== */
@@ -176,6 +176,18 @@
         h1, .h4 {
             color: var(--vino);
             font-weight: 600;
+        }
+
+        /* Etiqueta del código de alternativa (A, B) */
+        .badge-codigo {
+            background: var(--vino);
+            color: #fff;
+        }
+
+        /* Íconos de las tarjetas del inicio */
+                /* Tarjetas del resumen del inicio */
+        .tarjeta-resumen {
+            border-left: 4px solid var(--vino) !important;
         }
 
         /* ===== Pie de página ===== */

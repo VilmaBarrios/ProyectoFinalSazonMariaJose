@@ -8,7 +8,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-    <style>
+        <style>
         /* Colores del comedor */
         :root {
             --vino: #7a1f2b;
@@ -37,7 +37,7 @@
             content: '';
             position: absolute;
             border-radius: 50%;
-            background: rgba(245, 184, 46, .15);
+            background: rgba(255, 255, 255, .06);
         }
         .panel-marca::before { width: 420px; height: 420px; top: -140px; right: -140px; }
         .panel-marca::after  { width: 300px; height: 300px; bottom: -100px; left: -100px; }
@@ -46,13 +46,19 @@
             width: 64px;
             height: 64px;
             border-radius: 1rem;
-            background: var(--amarillo);
-            color: var(--vino);
+            background: var(--vino);
+            color: #fff;
             display: flex;
             align-items: center;
             justify-content: center;
             font-size: 2rem;
         }
+
+        /* En el panel rojo el logo va transparente */
+        .panel-marca .logo {
+            background: rgba(255, 255, 255, .15);
+        }
+
         .marca-titulo {
             font-size: 2.4rem;
             font-weight: 700;
@@ -72,7 +78,7 @@
             flex-shrink: 0;
             border-radius: .75rem;
             background: rgba(255, 255, 255, .12);
-            color: var(--amarillo);
+            color: #fff;
             display: flex;
             align-items: center;
             justify-content: center;
