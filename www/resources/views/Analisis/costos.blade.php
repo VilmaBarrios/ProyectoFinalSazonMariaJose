@@ -4,11 +4,11 @@
 <div class="mx-auto max-w-3xl p-6">
     <h1 class="mb-4 text-2xl font-bold">Estado de Costo de Producción</h1>
 
-    @include('analisis.partials.filtro', ['ruta' => 'analisis.costos'])
+    @include('Analisis.Partials.filtro', ['ruta' => 'analisis.costos'])
 
     <table class="w-full border text-sm">
         @foreach ($costos['elementos'] as $clave => $el)
-            {{-- Título del elemento (MPD, MOD, CIF) --}}
+            {{-- Título de cada elemento: MPD, MOD y CIF --}}
             <tr class="bg-gray-100 font-semibold">
                 <td class="border px-2 py-1" colspan="2">{{ $clave }} — {{ $el['nombre'] }}</td>
             </tr>
