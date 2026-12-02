@@ -1,0 +1,13 @@
+<?php
+
+use App\Http\Controllers\Analisis\AccountingController;
+use App\Http\Controllers\Analisis\EconomicController;
+use Illuminate\Support\Facades\Route;
+
+// Módulo Análisis: lo ven admin y usuario (solo pide sesión iniciada)
+Route::middleware('auth')
+    ->prefix('admin/analisis')
+    ->name('analisis.')
+    ->group(function () {
+  
+    });
