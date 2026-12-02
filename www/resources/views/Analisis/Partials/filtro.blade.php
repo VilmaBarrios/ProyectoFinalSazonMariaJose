@@ -1,4 +1,4 @@
-{{-- Filtro de fechas reutilizable: @include('analisis.partials.filtro', ['ruta' => 'analisis.mayor']) --}}
+{{-- Filtro de fechas que usan el mayor, la balanza y los costos --}}
 <form method="GET" action="{{ route($ruta) }}" class="mb-6 flex flex-wrap items-end gap-3">
     <div>
         <label class="block text-sm font-medium">Desde</label>
