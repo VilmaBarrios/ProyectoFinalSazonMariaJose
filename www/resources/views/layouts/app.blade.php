@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-marcar="{{ session('marcar_pestana') ? '1' : '0' }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,7 +10,21 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-      <style>
+    {{-- Revisa si esta pestaña fue donde se inició sesión --}}
+    <script>
+        (function () {
+            const html = document.documentElement;
+
+            if (html.dataset.marcar === '1') {
+                sessionStorage.setItem('pestana_autorizada', '1');
+            }
+            if (!sessionStorage.getItem('pestana_autorizada')) {
+                html.classList.add('pestana-bloqueada');
+            }
+        })();
+    </script>
+
+    <style>
         /* Colores del comedor */
         :root {
             --vino: #7a1f2b;            /* rojo vino: menú y títulos */
@@ -184,8 +198,7 @@
             color: #fff;
         }
 
-        /* Íconos de las tarjetas del inicio */
-                /* Tarjetas del resumen del inicio */
+        /* Tarjetas del resumen del inicio */
         .tarjeta-resumen {
             border-left: 4px solid var(--vino) !important;
         }
@@ -199,6 +212,17 @@
         .pie .nombres {
             color: var(--amarillo);
             font-weight: 500;
+        }
+
+        /* Pestaña no autorizada: oculta el sistema y muestra el aviso */
+        .aviso-pestana {
+            display: none;
+        }
+        .pestana-bloqueada .contenido-sistema {
+            display: none !important;
+        }
+        .pestana-bloqueada .aviso-pestana {
+            display: flex;
         }
 
         /* En celular el menú ocupa todo el ancho */
@@ -233,7 +257,21 @@
     ];
 @endphp
 
-<div class="d-lg-flex">
+{{-- Aviso que se muestra en una pestaña nueva --}}
+<div class="aviso-pestana min-vh-100 align-items-center justify-content-center p-3">
+    <div class="card p-4 text-center" style="max-width: 460px">
+        <h1 class="h5">Sesión abierta en otra pestaña</h1>
+        <p class="text-secondary mb-4">
+            Por seguridad, el sistema solo se puede usar en la pestaña donde iniciaste sesión.
+        </p>
+        <form method="POST" action="{{ route('logout') }}">
+            @csrf
+            <button class="btn btn-primary w-100">Cerrar sesión e iniciar de nuevo</button>
+        </form>
+    </div>
+</div>
+
+<div class="d-lg-flex contenido-sistema">
 
     {{-- ===== Menú lateral (en celular se abre con el botón ☰) ===== --}}
     <aside class="offcanvas-lg offcanvas-start menu-lateral text-white" tabindex="-1" id="menuLateral">
