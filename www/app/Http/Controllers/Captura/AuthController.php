@@ -31,7 +31,8 @@ class AuthController extends Controller
         if (Auth::attempt($datos, $request->boolean('recordar'))) {
             $request->session()->regenerate(); // nueva sesión por seguridad
 
-            return redirect()->intended(route('dashboard'));
+             return redirect()->intended(route('dashboard'))
+            ->with('marcar_pestana', true); 
         }
 
         return back()
@@ -80,7 +81,9 @@ class AuthController extends Controller
         Auth::login($usuario);
         $request->session()->regenerate();
 
-        return redirect()->route('dashboard')->with('success', '¡Cuenta creada! Bienvenido al sistema.');
+            return redirect()->route('dashboard')
+            ->with('success', '¡Cuenta creada! Bienvenido al sistema.')
+            ->with('marcar_pestana', true); // autoriza esta pestaña
     }
 
     // Cierra la sesión
