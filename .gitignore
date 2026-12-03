@@ -1,8 +1,15 @@
-﻿/www/.env
+﻿# Configuración y dependencias de Laravel
+/www/.env
 /www/vendor/
 /www/node_modules/
 /www/public/hot
 /www/public/storage
 /www/storage/*.key
+
+# Respaldos de la base de datos (no se suben porque el repositorio es público)
+respaldo_base_datos.sql
+*.sql
+
+# Archivos del sistema operativo
 .DS_Store
 Thumbs.db
