@@ -43,7 +43,7 @@ class EconomicoController extends Controller
             }
         }
 
-        return view('Analisis.Evaluacion.index', compact('alternativas', 'tmar', 'resultado', 'error', 'seleccion'));
+        return view('analisis.evaluacion.index', compact('alternativas', 'tmar', 'resultado', 'error', 'seleccion'));
     }
 
     // Detalle de una alternativa con depreciación, impuestos y evidencias
@@ -62,7 +62,7 @@ class EconomicoController extends Controller
 
         $campos = self::CAMPOS;
 
-        return view('Analisis.Evaluacion.show', compact('alternativa', 'tmar', 'datos', 'campos'));
+        return view('analisis.evaluacion.show', compact('alternativa', 'tmar', 'datos', 'campos'));
     }
 
     // Resultados en JSON para que Reportes pueda comparar
