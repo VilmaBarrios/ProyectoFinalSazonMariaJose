@@ -83,12 +83,12 @@
         @foreach ($datos['depreciacion'] as $metodo => $tabla)
             <div class="col-lg-4">
                 <div class="small fw-semibold mb-1">{{ $metodo }}</div>
-                @include('Analisis.Partials.tabla', ['datos' => $tabla])
+                @include('analisis.partials.tabla', ['datos' => $tabla])
             </div>
         @endforeach
     </div>
 
     {{-- Cómo queda después de pagar impuestos --}}
     <h2 class="h5 mb-2" style="color: var(--vino)">Análisis después de impuestos</h2>
-    @include('Analisis.Partials.tabla', ['datos' => $datos['impuestos']])
+    @include('analisis.partials.tabla', ['datos' => $datos['impuestos']])
 @endsection

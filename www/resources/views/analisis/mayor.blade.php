@@ -9,7 +9,7 @@
         </a>
     </div>
 
-    @include('Analisis.Partials.filtro', ['ruta' => 'analisis.mayor'])
+    @include('analisis.partials.filtro', ['ruta' => 'analisis.mayor'])
 
     @if ($cuentas->isEmpty())
         <div class="card p-4 text-center text-secondary">No hay movimientos en estas fechas.</div>

@@ -9,7 +9,7 @@
         </a>
     </div>
 
-    @include('Analisis.Partials.filtro', ['ruta' => 'analisis.balanza'])
+    @include('analisis.partials.filtro', ['ruta' => 'analisis.balanza'])
 
     {{-- Aviso de si cuadra o no --}}
     @if ($balanza['cuadra'])

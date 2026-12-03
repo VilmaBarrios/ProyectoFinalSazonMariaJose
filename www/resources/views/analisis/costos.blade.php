@@ -6,7 +6,7 @@
         <h1 class="h4 mb-0">Estado de Costo de Producción</h1>
     </div>
 
-    @include('Analisis.Partials.filtro', ['ruta' => 'analisis.costos'])
+    @include('analisis.partials.filtro', ['ruta' => 'analisis.costos'])
 
     <div class="card p-0 overflow-hidden" style="max-width: 760px">
         <div class="table-responsive">
