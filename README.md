@@ -1,6 +1,6 @@
 # Comedor El Sazón de María José
 
-Sistema web contable y de apoyo a la decisión de inversión para el **Comedor El Sazón de María José** (San Miguel, El Salvador).
+Sistema web contable y de apoyo a la decisión de inversión para el **Comedor El Sazón de María José** (San Miguel, El Salvador), propiedad de la señora **María Josefina Reyes Castro**.
 
 Proyecto Integrador de **Sistemas Contables** y **Técnicas de Programación para Internet**.
 Universidad de El Salvador, Facultad Multidisciplinaria Oriental. Ciclo II-2026.
@@ -94,6 +94,52 @@ exit
 
 ---
 
+## Cargar el respaldo de la base de datos (opcional)
+
+El seeder solo carga los datos iniciales del comedor. Si se entrega el archivo `respaldo_base_datos.sql`, este contiene **toda la información registrada en el sistema** (partidas, alternativas, evidencias y usuarios).
+
+Para cargarlo, en lugar de `php artisan migrate --seed` del paso 4:
+
+**1.** Copiar `respaldo_base_datos.sql` en la carpeta raíz del proyecto (junto a `compose.yaml`).
+
+**2.** Si la base de datos ya tenía tablas, vaciarla primero para evitar datos duplicados:
+
+```bash
+docker compose exec servidor php artisan db:wipe
+```
+
+**3.** Con los contenedores encendidos, cargar el respaldo (fuera del contenedor):
+
+En Linux, macOS o Git Bash:
+
+```bash
+docker compose exec -T db psql -U postgres proyecto_final < respaldo_base_datos.sql
+```
+
+En PowerShell (Windows):
+
+```powershell
+Get-Content respaldo_base_datos.sql | docker compose exec -T db psql -U postgres proyecto_final
+```
+
+**4.** Copiar los archivos de evidencias en `www/storage/app/public/evidences/` para que se puedan abrir desde el sistema.
+
+**5.** Limpiar la caché:
+
+```bash
+docker compose exec servidor php artisan optimize:clear
+```
+
+### Generar un respaldo nuevo
+
+```bash
+docker compose exec -T db pg_dump -U postgres proyecto_final > respaldo_base_datos.sql
+```
+
+> El respaldo contiene los usuarios del sistema, por lo que **no debe subirse a GitHub**.
+
+---
+
 ## Usuario de prueba
 
 | Correo | Contraseña | Rol |
@@ -118,7 +164,7 @@ Las cuentas creadas desde la pantalla de registro quedan como **usuario de consu
 
 ```
 ProyectoFinal/
-├── Docker/                     Configuración de Docker (Dockerfile, Apache, PHP)
+├── docker/                     Configuración de Docker (Dockerfile, Apache, PHP)
 ├── compose.yaml                Definición de los contenedores
 └── www/                        Proyecto Laravel
     ├── app/
@@ -204,12 +250,12 @@ git push origin nombre-de-la-rama
 
 ## Equipo
 
-- Vilma Mercedes Barrios Reyes
-- Vilma Maria Gutiérrez Juarez
-- Madelyn Johana Martínez Romero
+- Vilma Mercedes Barrios Reyes --- Br21039
+- Vilma Maria Gutiérrez Juarez --- Gj20005
+- Madelyn Johana Martínez Romero --- Mr20119
 
 Universidad de El Salvador · Facultad Multidisciplinaria Oriental · Ciclo II-2026
 
 ---
 
-*Proyecto con fines exclusivamente académicos. La información del comedor se usa con autorización de su propietaria.*
+*Proyecto con fines exclusivamente académicos. La información del Comedor El Sazón de María José se usa con autorización de su propietaria, la señora María Josefina Reyes Castro.*
