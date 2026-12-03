@@ -384,7 +384,7 @@
         <footer class="pie text-center small py-3">
             <div>
                 Universidad de El Salvador · Facultad Multidisciplinaria Oriental ·
-                Proyecto Integrador Ciclo II-2026
+                Proyecto TPI y SIC Ciclo II-2026
             </div>
             <div class="mt-1 nombres">
                 <i class="bi bi-people-fill"></i>
