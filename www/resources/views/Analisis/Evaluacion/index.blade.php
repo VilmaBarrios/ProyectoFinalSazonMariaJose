@@ -1,4 +1,5 @@
 @extends('layouts.app')
+@section('title', 'Evaluación de Inversión')
 
 @php
     // Para mostrar bonito los números
@@ -8,34 +9,41 @@
 @endphp
 
 @section('content')
-<div class="mx-auto max-w-5xl p-6">
-    <h1 class="mb-4 text-2xl font-bold">Evaluación de Inversión</h1>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h1 class="h4 mb-0">Evaluación de Inversión</h1>
+    </div>
 
     @if ($alternativas->count() < 2)
-        <p class="rounded bg-yellow-100 px-4 py-2">Se necesitan al menos 2 alternativas registradas.</p>
+        <div class="alert alert-warning">Se necesitan al menos 2 alternativas para poder compararlas.</div>
     @else
         {{-- Para escoger las alternativas y la TMAR --}}
-        <form method="GET" action="{{ route('analisis.evaluacion') }}" class="mb-6 flex flex-wrap items-end gap-3">
-            @foreach (['a' => 'Alternativa A', 'b' => 'Alternativa B'] as $campo => $etiqueta)
-                <div>
-                    <label class="block text-sm font-medium">{{ $etiqueta }}</label>
-                    <select name="{{ $campo }}" class="rounded border px-2 py-1">
-                        @foreach ($alternativas as $alt)
-                            <option value="{{ $alt->id }}" @selected($seleccion[$campo] === $alt->id)>{{ $alt->code }} - {{ $alt->name }}</option>
-                        @endforeach
-                    </select>
-                </div>
-            @endforeach
-            <div>
-                <label class="block text-sm font-medium">TMAR (%)</label>
-                <input type="number" step="0.01" name="tmar" value="{{ $tmar }}" class="w-24 rounded border px-2 py-1">
+        <div class="card mb-3">
+            <div class="card-body">
+                <form method="GET" action="{{ route('analisis.evaluacion') }}" class="row g-2 align-items-end">
+                    @foreach (['a' => 'Alternativa A', 'b' => 'Alternativa B'] as $campo => $etiqueta)
+                        <div class="col-md-4">
+                            <label class="form-label small mb-1">{{ $etiqueta }}</label>
+                            <select name="{{ $campo }}" class="form-select">
+                                @foreach ($alternativas as $alt)
+                                    <option value="{{ $alt->id }}" @selected($seleccion[$campo] === $alt->id)>{{ $alt->code }} · {{ $alt->name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    @endforeach
+                    <div class="col-6 col-md-2">
+                        <label class="form-label small mb-1">TMAR (%)</label>
+                        <input type="number" step="0.01" name="tmar" value="{{ $tmar }}" class="form-control">
+                    </div>
+                    <div class="col-6 col-md-2">
+                        <button class="btn btn-primary w-100"><i class="bi bi-calculator"></i> Calcular</button>
+                    </div>
+                </form>
             </div>
-            <button class="rounded bg-blue-600 px-4 py-1.5 text-white">Calcular</button>
-        </form>
+        </div>
 
         {{-- Si algún dato está mal se avisa aquí --}}
         @if ($error)
-            <p class="mb-4 rounded bg-red-100 px-4 py-2 text-red-800">{{ $error }}</p>
+            <div class="alert alert-danger"><i class="bi bi-exclamation-triangle"></i> {{ $error }}</div>
         @endif
 
         @if ($resultado)
@@ -43,42 +51,50 @@
             @php($b = $resultado['b'])
 
             {{-- Cuadro para comparar las dos --}}
-            <table class="w-full border text-sm">
-                <thead class="bg-gray-100">
-                    <tr>
-                        <th class="border px-2 py-1 text-left">Indicador (TMAR {{ $tmar }} %)</th>
-                        <th class="border px-2 py-1">A: {{ $a['modelo']->name }}</th>
-                        <th class="border px-2 py-1">B: {{ $b['modelo']->name }}</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr><td class="border px-2 py-1">VPN</td><td class="border px-2 py-1 text-right">{{ $dinero($a['vpn']) }}</td><td class="border px-2 py-1 text-right">{{ $dinero($b['vpn']) }}</td></tr>
-                    <tr><td class="border px-2 py-1">VPN en {{ $resultado['horizonte'] }} años (MCM)</td><td class="border px-2 py-1 text-right">{{ $dinero($a['vpn_horizonte']) }}</td><td class="border px-2 py-1 text-right">{{ $dinero($b['vpn_horizonte']) }}</td></tr>
-                    <tr><td class="border px-2 py-1">TIR</td><td class="border px-2 py-1 text-right">{{ $pct($a['tir']) }}</td><td class="border px-2 py-1 text-right">{{ $pct($b['tir']) }}</td></tr>
-                    <tr><td class="border px-2 py-1">CAUE</td><td class="border px-2 py-1 text-right">{{ $dinero($a['caue']) }}</td><td class="border px-2 py-1 text-right">{{ $dinero($b['caue']) }}</td></tr>
-                    <tr><td class="border px-2 py-1">Relación B/C</td><td class="border px-2 py-1 text-right">{{ $num($a['bc']) }}</td><td class="border px-2 py-1 text-right">{{ $num($b['bc']) }}</td></tr>
-                    <tr><td class="border px-2 py-1">VAE</td><td class="border px-2 py-1 text-right">{{ $dinero($a['vae']) }}</td><td class="border px-2 py-1 text-right">{{ $dinero($b['vae']) }}</td></tr>
-                    <tr class="bg-gray-50"><td class="border px-2 py-1">TIR incremental</td><td class="border px-2 py-1 text-center" colspan="2">{{ $pct($resultado['tir_incremental']) }}</td></tr>
-                </tbody>
-            </table>
-
-            {{-- La que conviene más --}}
-            <div class="mt-4 rounded bg-green-100 px-4 py-3">
-                <strong>Recomendada:</strong> {{ $resultado['recomendada']->name }}
-                <span class="text-sm text-gray-700">(tiene el mayor VAE con TMAR de {{ $tmar }} %)</span>
+            <div class="card p-0 overflow-hidden mb-3">
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Indicador (TMAR {{ $tmar }} %)</th>
+                                <th class="text-end"><span class="badge text-bg-warning">{{ $a['modelo']->code }}</span> {{ $a['modelo']->name }}</th>
+                                <th class="text-end"><span class="badge text-bg-warning">{{ $b['modelo']->code }}</span> {{ $b['modelo']->name }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>VPN</td><td class="text-end">{{ $dinero($a['vpn']) }}</td><td class="text-end">{{ $dinero($b['vpn']) }}</td></tr>
+                            <tr><td>VPN en {{ $resultado['horizonte'] }} años (MCM)</td><td class="text-end">{{ $dinero($a['vpn_horizonte']) }}</td><td class="text-end">{{ $dinero($b['vpn_horizonte']) }}</td></tr>
+                            <tr><td>TIR</td><td class="text-end">{{ $pct($a['tir']) }}</td><td class="text-end">{{ $pct($b['tir']) }}</td></tr>
+                            <tr><td>CAUE</td><td class="text-end">{{ $dinero($a['caue']) }}</td><td class="text-end">{{ $dinero($b['caue']) }}</td></tr>
+                            <tr><td>Relación B/C</td><td class="text-end">{{ $num($a['bc']) }}</td><td class="text-end">{{ $num($b['bc']) }}</td></tr>
+                            <tr><td>VAE</td><td class="text-end">{{ $dinero($a['vae']) }}</td><td class="text-end">{{ $dinero($b['vae']) }}</td></tr>
+                            <tr class="fw-semibold"><td>TIR incremental</td><td colspan="2" class="text-center">{{ $pct($resultado['tir_incremental']) }}</td></tr>
+                        </tbody>
+                    </table>
+                </div>
             </div>
 
-            {{-- Links para ver el detalle de cada una --}}
-            <div class="mt-4 flex gap-4 text-sm">
+            {{-- La que conviene más --}}
+            <div class="alert alert-success d-flex align-items-center gap-2">
+                <i class="bi bi-trophy-fill fs-5"></i>
+                <div>
+                    <strong>Recomendada:</strong> {{ $resultado['recomendada']->name }}
+                    <span class="small">(tiene el mayor VAE con TMAR de {{ $tmar }} %)</span>
+                </div>
+            </div>
+
+            {{-- Botones para ver el detalle de cada una --}}
+            <div class="d-flex flex-wrap gap-2">
                 @foreach ([$a, $b] as $x)
-                    <a class="underline" href="{{ route('analisis.evaluacion.show', ['alternativa' => $x['modelo'], 'tmar' => $tmar]) }}">
-                        Ver detalle de {{ $x['modelo']->name }} →
+                    <a href="{{ route('analisis.evaluacion.show', ['alternativa' => $x['modelo'], 'tmar' => $tmar]) }}" class="btn btn-outline-secondary">
+                        <i class="bi bi-eye"></i> Detalle de {{ $x['modelo']->code }}
                     </a>
                 @endforeach
-                <a class="ml-auto underline" target="_blank"
-                   href="{{ route('analisis.evaluacion.json', ['a' => $a['modelo']->id, 'b' => $b['modelo']->id, 'tmar' => $tmar]) }}">JSON</a>
+                <a href="{{ route('analisis.evaluacion.json', ['a' => $a['modelo']->id, 'b' => $b['modelo']->id, 'tmar' => $tmar]) }}"
+                   target="_blank" class="btn btn-outline-primary ms-auto">
+                    <i class="bi bi-filetype-json"></i> Ver JSON
+                </a>
             </div>
         @endif
     @endif
-</div>
 @endsection

@@ -1,23 +1,22 @@
 @props(['model' => null, 'field'])
 
 @php
-    // Busca si ese dato tiene evidencia guardada
-    $evidencia = ($model && method_exists($model, 'evidences'))
-        ? $model->evidences->first(fn ($e) => ($e->field ?? $e->field_name ?? null) === $field)
-        : null;
-
-    $texto   = $evidencia ? ($evidencia->source ?? $evidencia->description ?? 'Evidencia') : null;
-    $archivo = $evidencia ? ($evidencia->file_path ?? $evidencia->path ?? null) : null;
+    // Evidencias que respaldan este dato
+    $evidencias = ($model && method_exists($model, 'evidences'))
+        ? $model->evidences->where('field', $field)
+        : collect();
 @endphp
 
-@if ($evidencia)
-    <span class="text-xs text-green-700" title="{{ $evidencia->description ?? '' }}">
-        Fuente: {{ $texto }}
-        @if ($archivo)
-            · <a href="{{ \Illuminate\Support\Facades\Storage::url($archivo) }}"
-                 target="_blank" class="underline">ver archivo</a>
+<div class="d-flex flex-wrap gap-1">
+    @forelse ($evidencias as $ev)
+        @if ($ev->url())
+            <a href="{{ $ev->url() }}" target="_blank" class="badge text-bg-success text-decoration-none">
+                {{ $ev->title }}
+            </a>
+        @else
+            <span class="badge text-bg-secondary" title="Todavía no tiene archivo">{{ $ev->title }}</span>
         @endif
-    </span>
-@else
-    <span class="text-xs font-semibold text-red-600">Sin evidencia</span>
-@endif
+    @empty
+        <span class="badge text-bg-danger">Sin evidencia</span>
+    @endforelse
+</div>
