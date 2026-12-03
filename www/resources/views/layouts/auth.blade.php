@@ -132,7 +132,7 @@
 <div class="container-fluid">
     <div class="row min-vh-100">
 
-        {{-- Panel de la marca (solo en pantalla grande) --}}
+        
         <div class="col-lg-6 panel-marca text-white d-none d-lg-flex flex-column justify-content-between p-5">
             <div class="d-flex align-items-center gap-3 position-relative">
                 <div class="logo"><i class="bi bi-cup-hot-fill"></i></div>
@@ -153,13 +153,7 @@
                         <small class="text-white-50">Partida doble, Libro Mayor y Balanza de Comprobación.</small>
                     </div>
                 </div>
-                <div class="funcion">
-                    <i class="bi bi-graph-up-arrow"></i>
-                    <div>
-                        <div class="fw-semibold">Evaluación de inversión</div>
-                        <small class="text-white-50">VPN, TIR, CAUE, B/C y depreciación automáticos.</small>
-                    </div>
-                </div>
+                
                 <div class="funcion">
                     <i class="bi bi-shield-check"></i>
                     <div>
@@ -186,7 +180,7 @@
 
                 @yield('form')
 
-                <p class="text-center small text-secondary mt-4 mb-0">Proyecto Integrador · Ciclo II-2026</p>
+                <p class="text-center small text-secondary mt-4 mb-0">Proyecto TPI Y SIC · Ciclo II-2026</p>
             </div>
         </div>
 
