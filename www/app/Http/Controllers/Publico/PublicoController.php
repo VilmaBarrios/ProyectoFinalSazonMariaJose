@@ -92,43 +92,43 @@ class PublicoController extends Controller
         return view('publico.comparativa', compact('alternativas', 'resultado', 'error'));
     }
 
-    /**
-     * Buscador y repositorio público de evidencias (/evidencias).
-     * Permite filtrar por palabra clave, tipo de documento y año.
-     */
-    public function evidencias(Request $request)
-    {
-        // Carga la relación polimórfica 'evidenceable' (partida o alternativa)
-        $query = Evidence::with('evidenceable')->orderByDesc('date');
+/**
+ * Buscador y repositorio público de evidencias (/evidencias).
+ * Permite filtrar por palabra clave, tipo de documento y año.
+ */
+public function evidencias(Request $request)
+{
+    // Carga la relación polimórfica 'evidenceable' (partida o alternativa)
+    $query = Evidence::with('evidenceable')->orderByDesc('date');
 
-        // Filtro de búsqueda por título, proveedor/fuente o número de anexo
-        if ($request->filled('q')) {
-            $busqueda = $request->input('q');
-            $query->where(function ($q) use ($busqueda) {
-                $q->where('title', 'like', "%{$busqueda}%")
-                  ->orWhere('source', 'like', "%{$busqueda}%")
-                  ->orWhere('annex', 'like', "%{$busqueda}%");
-            });
-        }
-
-        // Filtro por tipo (factura, cotización, recibo, etc.)
-        if ($request->filled('tipo')) {
-            $query->where('type', $request->input('tipo'));
-        }
-
-        // Filtro por año de emisión del documento
-        if ($request->filled('periodo')) {
-            $query->whereYear('date', $request->input('periodo'));
-        }
-
-        // Pagina de 12 en 12 conservando los filtros en la URL
-        $evidencias = $query->paginate(12)->withQueryString();
-        $tipos = Evidence::TIPOS;
-        $periodos = Evidence::whereNotNull('date')
-            ->selectRaw('DISTINCT YEAR(date) as anio')
-            ->orderByDesc('anio')
-            ->pluck('anio');
-
-        return view('publico.evidencias', compact('evidencias', 'tipos', 'periodos'));
+    // Filtro de búsqueda por título, proveedor/fuente o número de anexo
+    if ($request->filled('q')) {
+        $busqueda = $request->input('q');
+        $query->where(function ($q) use ($busqueda) {
+            $q->where('title', 'ilike', "%{$busqueda}%")
+              ->orWhere('source', 'ilike', "%{$busqueda}%")
+              ->orWhere('annex', 'ilike', "%{$busqueda}%");
+        });
     }
+
+    // Filtro por tipo (factura, cotización, recibo, etc.)
+    if ($request->filled('tipo')) {
+        $query->where('type', $request->input('tipo'));
+    }
+
+    // Filtro por año de emisión del documento (compatible con PostgreSQL)
+    if ($request->filled('periodo')) {
+        $query->whereRaw('EXTRACT(YEAR FROM date)::int = ?', [(int) $request->input('periodo')]);
+    }
+
+    // Pagina de 12 en 12 conservando los filtros en la URL
+    $evidencias = $query->paginate(12)->withQueryString();
+    $tipos = Evidence::TIPOS;
+    $periodos = Evidence::whereNotNull('date')
+        ->selectRaw('DISTINCT EXTRACT(YEAR FROM date)::int as anio')
+        ->orderByDesc('anio')
+        ->pluck('anio');
+
+    return view('publico.evidencias', compact('evidencias', 'tipos', 'periodos'));
+}
 }
