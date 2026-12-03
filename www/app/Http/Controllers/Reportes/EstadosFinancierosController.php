@@ -7,10 +7,15 @@ use App\Models\Account;
 
 class EstadosFinancierosController extends Controller
 {
+    /**
+     * Obtiene y consolida los saldos contables del periodo.
+     * Utiliza AccountingService si está disponible o calcula directamente desde el catálogo de cuentas.
+     */
     private function obtenerDatosContables(): array
     {
         $claseServicio = 'App\\Services\\Analisis\\AccountingService';
 
+        // Prioriza el servicio centralizado de análisis contable si existe en el proyecto
         if (class_exists($claseServicio)) {
             $service = app($claseServicio);
             $ventas = (float) $service->totalPorTipo('ingreso');
@@ -24,6 +29,7 @@ class EstadosFinancierosController extends Controller
             return compact('ventas', 'costoVentas', 'gastosOp', 'balanza');
         }
 
+        // Respaldo directo: consulta las cuentas con sus movimientos (debe y haber)
         $cuentas = Account::with('details')->orderBy('code')->get();
         $balanza = [];
         $ventas = 0.0;
@@ -33,6 +39,7 @@ class EstadosFinancierosController extends Controller
         foreach ($cuentas as $cuenta) {
             $debe = (float) $cuenta->details->sum('debit');
             $haber = (float) $cuenta->details->sum('credit');
+            // Determina el saldo final respetando la naturaleza deudora o acreedora de la cuenta
             $saldo = $cuenta->nature === 'deudora' ? ($debe - $haber) : ($haber - $debe);
 
             $balanza[] = [
@@ -45,6 +52,7 @@ class EstadosFinancierosController extends Controller
                 'saldo' => $saldo,
             ];
 
+            // Acumula los totales de las cuentas de resultado
             if ($cuenta->type === 'ingreso') {
                 $ventas += $saldo;
             } elseif ($cuenta->type === 'costo') {
@@ -57,6 +65,10 @@ class EstadosFinancierosController extends Controller
         return compact('ventas', 'costoVentas', 'gastosOp', 'balanza');
     }
 
+    /**
+     * Genera el Estado de Resultados Integral del periodo.
+     * Calcula utilidad bruta y utilidad neta a partir de ingresos, costos y gastos operativos.
+     */
     public function estadoResultados()
     {
         $datos = $this->obtenerDatosContables();
@@ -76,16 +88,22 @@ class EstadosFinancierosController extends Controller
         ));
     }
 
+    /**
+     * Genera el Balance General Final (Estado de Situación Financiera).
+     * Clasifica activos, pasivos y patrimonio, integrando la utilidad neta y validando A = P + C.
+     */
     public function balanceGeneral()
     {
         $datos = $this->obtenerDatosContables();
 
+        // Resultado del ejercicio que se incorpora al patrimonio
         $utilidadNeta = $datos['ventas'] - $datos['costoVentas'] - $datos['gastosOp'];
 
         $activos = [];
         $pasivos = [];
         $patrimonio = [];
 
+        // Clasifica las cuentas patrimoniales omitiendo aquellas con saldo cero
         foreach ($datos['balanza'] as $fila) {
             $saldo = (float) ($fila['saldo'] ?? 0);
             if (abs($saldo) < 0.005) {
@@ -101,6 +119,7 @@ class EstadosFinancierosController extends Controller
             }
         }
 
+        // Totales por grupo y verificación de la ecuación contable (Activo = Pasivo + Patrimonio)
         $totalActivos = array_sum(array_column($activos, 'saldo'));
         $totalPasivos = array_sum(array_column($pasivos, 'saldo'));
         $totalPatrimonioBase = array_sum(array_column($patrimonio, 'saldo'));
